@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { site } from '../lib/site';
+---
+<Base title="Contact" description="Get in touch with Caesar Phan.">
+  <section class="section">
+    <div class="container prose">
+      <h1>Contact</h1>
+      <p>I'm open to senior analyst and analytics manager roles. The best way to reach me is email or LinkedIn.</p>
+      <ul class="links">
+        <li><EmailLink className="" /></li>
+        <li><a href={site.links.linkedin} rel="noopener">LinkedIn</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .links { list-style: none; padding: 0; display: grid; gap: 0.5rem; font-size: 1.1rem; }
+</style>

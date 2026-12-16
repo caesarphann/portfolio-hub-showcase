@@ -1,0 +1,25 @@
+---
+import { site } from '../lib/site';
+interface Props {
+  label?: string;
+  className?: string;
+}
+const { label, className = 'btn' } = Astro.props;
+const { user, domain } = site.emailParts;
+---
+<!-- The address is assembled in the browser so it never appears whole in the HTML. -->
+<a class={className} href="/contact/" data-email-user={user} data-email-domain={domain} data-email-label={label ?? ''}>
+  {label ?? 'Email me'}
+</a>
+<noscript><span class="muted">Email: {user} [at] {domain.replace('.', ' [dot] ')}</span></noscript>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('a[data-email-user]').forEach((a) => {
+    const user = a.dataset['emailUser'];
+    const domain = a.dataset['emailDomain'];
+    if (!user || !domain) return;
+    const address = `${user}@${domain}`;
+    a.href = `mailto:${address}`;
+    if (!a.dataset['emailLabel']) a.textContent = address;
+  });
+</script>

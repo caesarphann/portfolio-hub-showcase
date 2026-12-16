@@ -1,0 +1,31 @@
+// Cloudflare Workers static-assets config. The site is static files, plus one small script (worker/index.ts)
+// that hands /dashboards/<id>/live/ to each project's own Worker (DECISIONS #20).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cp-portfolio-mgcj9",
+  "compatibility_date": "2026-12-01",
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Only these paths run the script; every other page is served as a static file, as before.
+    "run_worker_first": ["/dashboards/*/live", "/dashboards/*/live/*"],
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // One line per AI-built dashboard. The binding name is the project id in capitals with underscores;
+  // "service" is the project's Worker name (the "name" in its wrangler.jsonc).
+  "services": [
+    { "binding": "ECOMMERCE_OPS_DASHBOARD", "service": "ecommerce-ops-dashboard" },
+    { "binding": "ECOMMERCE_INSIGHT_HUB", "service": "ecommerce-insight-hub" }
+  ],
+  "observability": { "enabled": false },
+  // Required by Workers Builds' preview command (npx wrangler preview) on PR branches. Previews don't inherit
+  // bindings, so the dashboards are bound again here (read-only static sites, so the live Workers are fine).
+  "previews": {
+    "services": [
+      { "binding": "ECOMMERCE_OPS_DASHBOARD", "service": "ecommerce-ops-dashboard" },
+      { "binding": "ECOMMERCE_INSIGHT_HUB", "service": "ecommerce-insight-hub" }
+    ]
+  }
+}

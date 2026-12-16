@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Type and content check
+        run: npx astro check
+      - name: Build
+        run: npx astro build
+      - name: Link check
+        run: node scripts/check-links.mjs dist
+      - name: Privacy check (no phone number, crawlers blocked)
+        run: |
+          if grep -rEq '818\)? ?-?851' dist; then echo "Phone number found in build"; exit 1; fi
+          grep -q 'noindex' dist/index.html
+          grep -q 'Disallow: /' dist/robots.txt
+          test -f dist/_headers

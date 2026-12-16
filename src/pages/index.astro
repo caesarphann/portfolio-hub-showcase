@@ -1,0 +1,106 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CaseStudyCard from '../components/CaseStudyCard.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { highlights, highlightsHeading, site } from '../lib/site';
+
+const featured = (await getCollection('projects', (p) => p.data.featured && p.data.status !== 'archived'))
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime() || a.data.order - b.data.order) // newest first (#28)
+  .slice(0, 6); // three per row on wide screens (#28)
+// Leadership stories first (the manager-track story), then the rest by order.
+const studies = (await getCollection('caseStudies', (c) => !c.data.draft))
+  .sort((a, b) => {
+    const lead = Number(b.data.theme === 'leadership') - Number(a.data.theme === 'leadership');
+    return lead || a.data.order - b.data.order;
+  })
+  .slice(0, 3);
+---
+<Base>
+  <section class="hero">
+    <div class="container">
+      <p class="pill">Senior BI Analyst · Analytics lead · {site.location}</p>
+      <h1>{site.headline.slice(0, site.headline.length - site.headlineAccent.length)}<span class="accent-text">{site.headlineAccent}</span></h1>
+      <p class="lede muted">{site.intro}</p>
+      <div class="actions">
+        <a class="btn" href="/dashboards/">See dashboards</a>
+        <a class="btn secondary" href={site.resume}>Download resume</a>
+        <EmailLink className="btn secondary" label="Get in touch" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section soft" aria-labelledby="results-h">
+    <div class="container">
+      <h2 id="results-h" class="results-h">{highlightsHeading}</h2>
+      <ul class="stats">
+        {highlights.map((h) => (
+          <li><span class="value">{h.value}</span><span class="label">{h.label}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="dash-h">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Tableau and Python + Claude</span><h2 id="dash-h">Featured dashboards</h2></div>
+        <a href="/dashboards/">All dashboards →</a>
+      </div>
+      {featured.length ? (
+        <div class="grid dash">{featured.map((p) => <ProjectCard project={p} />)}</div>
+      ) : (
+        <p class="empty">Dashboards are being added. Check back soon.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section soft" aria-labelledby="cs-h">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Stakeholders, projects, mentoring</span><h2 id="cs-h">Leadership and impact</h2></div>
+        <a href="/case-studies/">All impact stories →</a>
+      </div>
+      {studies.length ? (
+        <div class="grid">{studies.map((s) => <CaseStudyCard study={s} />)}</div>
+      ) : (
+        <p class="empty">Impact stories are coming soon.</p>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding: 4.5rem 0 3.5rem;
+    background:
+      radial-gradient(ellipse 60% 80% at 85% 0%, var(--hero-glow), transparent 70%),
+      radial-gradient(ellipse 40% 60% at 0% 100%, var(--hero-glow), transparent 70%);
+  }
+  .pill {
+    display: inline-block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.03em;
+    padding: 0.3rem 0.8rem; border-radius: 999px; margin-bottom: 1.25rem;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .hero { position: relative; overflow: hidden; }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(color-mix(in srgb, var(--accent) 8%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--accent) 8%, transparent) 1px, transparent 1px);
+    background-size: 40px 40px; mask-image: linear-gradient(#000, transparent 75%);
+  }
+  .hero .container { position: relative; }
+  .accent-text { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .results-h { margin: 0 0 1.25rem; }
+  .hero h1 { max-width: 20ch; font-weight: 800; font-size: clamp(2rem, 4.6vw, 3rem); letter-spacing: -0.02em; }
+  .lede { font-size: 1.15rem; max-width: 62ch; }
+  .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.75rem; }
+  .stats { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .stats li {
+    display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 1.25rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    border-top: 3px solid var(--accent);
+  }
+  .value { font-size: 2.6rem; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.1; letter-spacing: -0.02em; }
+  .label { color: var(--text-muted); font-size: 0.95rem; }
+</style>

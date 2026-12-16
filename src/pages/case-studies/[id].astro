@@ -1,0 +1,39 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { themeLabels } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const studies = await getCollection('caseStudies', (c) => !c.data.draft);
+  return studies.map((study) => ({ params: { id: study.id }, props: { study } }));
+}
+
+interface Props {
+  study: CollectionEntry<'caseStudies'>;
+}
+const { study } = Astro.props;
+const d = study.data;
+const { Content } = await render(study);
+---
+<Base title={d.title} description={d.summary}>
+  <article class="section">
+    <div class="container prose">
+      <p><a href="/case-studies/">← All impact stories</a></p>
+      <span class="badge">{themeLabels[d.theme] ?? d.theme}</span>
+      <h1>{d.title}</h1>
+      <p class="muted">{d.summary}</p>
+      <dl class="meta">
+        <div><dt>My role</dt><dd>{d.role}</dd></div>
+        <div><dt>Result</dt><dd>{d.result}</dd></div>
+        <div><dt>Skills</dt><dd>{d.skills.join(', ')}</dd></div>
+      </dl>
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .meta { display: grid; gap: 0.75rem; margin: 1.5rem 0; padding: 1rem 1.25rem; background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); }
+  dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  dd { margin: 0; }
+</style>

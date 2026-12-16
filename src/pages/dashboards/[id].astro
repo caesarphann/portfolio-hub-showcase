@@ -1,0 +1,56 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TableauEmbed from '../../components/TableauEmbed.astro';
+import { typeLabels } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const p = project.data;
+const updated = p.updated.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<Base title={p.title} description={p.summary}>
+  <section class="section">
+    <div class="container">
+      <p><a href="/dashboards/">← All dashboards</a></p>
+      <span class="badge">{typeLabels[p.type]}</span>
+      <h1>{p.title}</h1>
+      <p class="prose muted">{p.summary}</p>
+
+      <dl class="meta">
+        <div><dt>My role</dt><dd>{p.role}</dd></div>
+        <div><dt>Skills</dt><dd>{p.skills.join(', ')}</dd></div>
+        {p.tools.length > 0 && <div><dt>Tools</dt><dd>{p.tools.join(', ')}</dd></div>}
+        <div><dt>Updated</dt><dd>{updated}</dd></div>
+      </dl>
+
+      {p.type === 'tableau' && p.links.tableau && (
+        <TableauEmbed url={p.links.tableau} title={p.title} thumbnail={p.thumbnail} thumbnailAlt={p.thumbnailAlt} />
+      )}
+
+      {p.type === 'ai-built' && (
+        p.links.live ? (
+          <p><a class="btn" href={p.links.live}>Open the interactive dashboard</a></p>
+        ) : (
+          <p class="empty">This dashboard is in progress. The interactive version will open here when it is ready.</p>
+        )
+      )}
+
+      {p.links.repo && <p><a href={p.links.repo} rel="noopener">View the code</a></p>}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
+  .meta div { border-left: 3px solid var(--accent); padding-left: 0.75rem; }
+  dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+  dd { margin: 0; }
+</style>

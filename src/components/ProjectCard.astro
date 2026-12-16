@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { typeLabels } from '../lib/site';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const p = project.data;
+const typeLabel = typeLabels[p.type];
+const statusLabel = p.status === 'in-progress' ? 'In progress' : p.status === 'archived' ? 'Archived' : null;
+const aboutHref = `/dashboards/${project.id}/`;
+// AI-built cards with a live dashboard open it directly (#23). Tableau cards keep the project page,
+// which holds the click-to-load embed (#13).
+const liveHref = p.type === 'ai-built' && p.links.live ? p.links.live : null;
+const href = liveHref ?? aboutHref;
+---
+<article class="card project-card" data-type={p.type}>
+  <a href={href} class="thumb" tabindex="-1" aria-hidden="true">
+    <img
+      src={p.thumbnail}
+      alt=""
+      loading="lazy"
+      width="640"
+      height="400"
+      onerror="this.onerror=null;this.src='/images/placeholder-dashboard.svg'"
+    />
+    {liveHref && <span class="live-pill">Live dashboard ↗</span>}
+  </a>
+  <div class="card-body">
+    <span class={`type-badge ${p.type}`}>{typeLabel}{statusLabel && ` · ${statusLabel}`}</span>
+    <h3>
+      <a href={href}>{p.title}{liveHref && <span class="sr-only"> (opens the live dashboard)</span>}</a>
+    </h3>
+    <p>{p.summary}</p>
+    <ul class="tags" aria-label="Skills">
+      {p.skills.map((s) => <li class="tag">{s}</li>)}
+    </ul>
+    {liveHref && (
+      <a class="about" href={aboutHref}>
+        About this project<span class="sr-only">: {p.title}</span> →
+      </a>
+    )}
+  </div>
+</article>
+
+<style>
+  .thumb { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg-soft); border-bottom: 1px solid var(--border); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.35s ease; }
+  .project-card:hover .thumb img { transform: scale(1.03); }
+  .live-pill {
+    position: absolute; right: 0.75rem; bottom: 0.75rem;
+    font-size: 0.8rem; font-weight: 600; padding: 0.3rem 0.7rem; border-radius: 999px;
+    background: var(--accent); color: var(--accent-text); box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+  }
+  h3 a { color: var(--text); text-decoration: none; }
+  h3 a:hover { color: var(--accent); }
+  .about { margin-top: auto; padding-top: 0.5rem; font-size: 0.9rem; font-weight: 600; text-decoration: none; align-self: flex-start; }
+  .about:hover { text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) {
+    .thumb img { transition: none; }
+    .project-card:hover .thumb img { transform: none; }
+  }
+</style>

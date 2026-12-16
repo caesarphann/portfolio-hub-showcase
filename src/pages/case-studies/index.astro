@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CaseStudyCard from '../../components/CaseStudyCard.astro';
+
+const studies = (await getCollection('caseStudies', (c) => !c.data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Impact stories" description="Analytics, data engineering, AI and leadership impact stories by Caesar Phan.">
+  <section class="section">
+    <div class="container">
+      <h1>Impact stories</h1>
+      <p class="muted prose">
+        How I scope problems with stakeholders, lead projects to results, and build teams that can self-serve.
+      </p>
+      {studies.length ? (
+        <div class="grid">{studies.map((s) => <CaseStudyCard study={s} />)}</div>
+      ) : (
+        <p class="empty">Impact stories are coming soon.</p>
+      )}
+    </div>
+  </section>
+</Base>

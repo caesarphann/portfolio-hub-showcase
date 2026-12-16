@@ -1,0 +1,56 @@
+# Every dashboard and project card on the site.
+# To add one: copy an entry, give it a unique `id`, and fill in every field.
+# type: tableau | ai-built      status: live | in-progress | archived
+- id: ecommerce-ops-tableau
+  title: Order-to-Delivery Ops Dashboard
+  type: tableau
+  status: live
+  summary: Q2 2022 revenue, order, fulfilment and delivery KPIs on public e-commerce data, with Sankey and radial views of order flow.
+  role: Sole analyst. Scoping, data prep, design and build.
+  skills: [Dashboard design, KPI definition, Data wrangling]
+  tools: [Tableau]
+  links:
+    live: null
+    repo: null
+    tableau: https://public.tableau.com/app/profile/caesar7162/viz/CaesarKaggleDashboards/Dashboard2
+  thumbnail: https://public.tableau.com/static/images/Ca/CaesarKaggleDashboards/Dashboard2/4_3_hd.png
+  thumbnailAlt: Tableau operations dashboard showing revenue by month, delivery status and category
+  featured: true
+  order: 10
+  updated: 2026-12-11
+
+- id: ecommerce-ops-dashboard
+  title: Order-to-Delivery Ops Dashboard 2.0
+  type: ai-built
+  status: live
+  summary: The same operations view rebuilt with Python, Claude Code and ECharts, with a documented, validated data pipeline.
+  role: Sole analyst, working with Claude Code.
+  skills: [Python, Data validation, Interactive dashboards]
+  tools: [Claude Code, Python, ECharts, Astro]
+  links:
+    live: /dashboards/ecommerce-ops-dashboard/live/
+    repo: null
+    tableau: null
+  thumbnail: /images/order-to-delivery-2-on-track.webp
+  thumbnailAlt: 'On-track view of the Order-to-Delivery Ops Dashboard 2.0: revenue, orders and AOV tiles with month-over-month charts'
+  featured: true
+  order: 20
+  updated: 2026-12-12
+
+- id: ecommerce-insight-hub
+  title: E-Commerce Insight Hub
+  type: ai-built
+  status: live
+  summary: Click-to-cross-filter dashboard on the Olist Brazilian e-commerce dataset, with an executive summary, operations view and analyst explorer. Insights come from tested rules, not an LLM.
+  role: Sole analyst, working with Claude Code.
+  skills: [Python, Cross-filtering, Interactive dashboards]
+  tools: [Claude Code, Python, ECharts, Astro]
+  links:
+    live: /dashboards/ecommerce-insight-hub/live/
+    repo: null
+    tableau: null
+  thumbnail: /images/ecommerce-insight-hub-exec-summary.webp
+  thumbnailAlt: 'Executive summary of the E-Commerce Insight Hub in light mode: revenue, orders and delivery KPI tiles, a needs-attention list and a revenue line chart'
+  featured: true
+  order: 30
+  updated: 2026-12-16

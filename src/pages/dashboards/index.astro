@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { typeLabels } from '../../lib/site';
+
+const all = (await getCollection('projects', (p) => p.data.status !== 'archived')).sort(
+  (a, b) => b.data.updated.getTime() - a.data.updated.getTime() || a.data.order - b.data.order, // newest first (#28)
+);
+const counts = {
+  tableau: all.filter((p) => p.data.type === 'tableau').length,
+  'ai-built': all.filter((p) => p.data.type === 'ai-built').length,
+};
+// Filter buttons only for types that have cards, so a filter can never show an empty grid.
+const filters = [
+  { value: 'all', label: 'All', count: all.length },
+  { value: 'tableau', label: typeLabels.tableau, count: counts.tableau },
+  { value: 'ai-built', label: typeLabels['ai-built'], count: counts['ai-built'] },
+].filter((f) => f.count > 0);
+---
+<Base title="Dashboards" description="Tableau dashboards and interactive dashboards built with Python and Claude by Caesar Phan.">
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Portfolio</span>
+      <h1>Dashboards</h1>
+      <p class="muted prose">
+        Tableau work alongside dashboards built with Python and Claude Code. The Python + Claude dashboards run on documented,
+        validated data pipelines using public data only. Cards marked “Live dashboard” open the interactive version
+        directly.
+      </p>
+
+      {all.length ? (
+        <>
+          {filters.length > 2 && (
+            <div class="filters" role="group" aria-label="Filter dashboards by type" hidden data-filters>
+              {filters.map((f, i) => (
+                <button type="button" class="chip" data-filter={f.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  {f.label} <span class="count">{f.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div class="grid dash" data-grid>{all.map((p) => <ProjectCard project={p} />)}</div>
+        </>
+      ) : (
+        <p class="empty">Dashboards are being added. Check back soon.</p>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Progressive enhancement: without JavaScript the filter stays hidden and every card shows.
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  if (bar && grid) {
+    bar.hidden = false;
+    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-type]'));
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const value = button.dataset.filter ?? 'all';
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+        for (const card of cards) card.hidden = value !== 'all' && card.dataset.type !== value;
+      });
+    }
+  }
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 1.25rem; }
+  .filters[hidden] { display: none; }
+  .chip {
+    font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    padding: 0.4rem 0.9rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  .chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .count { opacity: 0.75; font-weight: 500; margin-left: 0.2rem; }
+  [data-grid] { margin-top: 1.5rem; }
+  :global(.card[hidden]) { display: none; }
+</style>

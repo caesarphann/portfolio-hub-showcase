@@ -1,0 +1,22 @@
+---
+import { site } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container row">
+    <p class="muted">© {year} {site.name}</p>
+    <ul>
+      <li><a href={site.links.linkedin} rel="noopener">LinkedIn</a></li>
+      <li><a href={site.links.github} rel="noopener">GitHub</a></li>
+      <li><a href={site.links.tableau} rel="noopener">Tableau Public</a></li>
+      <li><a href={site.resume}>Resume (PDF)</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--border); padding: 1.5rem 0; margin-top: 3rem; font-size: 0.9rem; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .row p { margin: 0; }
+  ul { display: flex; gap: 1rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+</style>
